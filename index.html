@@ -217,14 +217,19 @@
               <input name="phone" type="tel" placeholder="(555) 123-4567" required />
             </label>
 
-            <label>
+            <label class="full">
               Email (required)
               <input name="email" type="email" placeholder="you@email.com" required />
             </label>
 
             <label>
-              Address (required)
-              <input name="address" type="text" placeholder="Full address(Including city)" required />
+              Street address (required)
+              <input name="address" type="text" autocomplete="street-address" placeholder="123 Main St, Apt 4" required />
+            </label>
+
+            <label>
+              City (required)
+              <input name="city" type="text" autocomplete="address-level2" placeholder="e.g., Redwood City" required />
             </label>
 
             <label>
@@ -260,6 +265,11 @@
             <label>
               Bathrooms
               <input name="bathrooms" type="number" min="0" step="1" placeholder="e.g., 2" />
+            </label>
+
+            <label class="full">
+              Approximate home size (sq ft)
+              <input name="square_footage" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g., 1500" />
             </label>
 
             <label>

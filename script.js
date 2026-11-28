@@ -101,7 +101,7 @@
     hide(noticeErr);
 
     // Basic client-side required checks
-    const must = ["name", "phone", "email", "address", "service_type", "frequency"];
+    const must = ["name", "phone", "email", "address", "city", "service_type", "frequency"];
     const missing = must.filter((n) => !requiredValue(n));
 
     const consent = form.querySelector('[name="consent"]');
