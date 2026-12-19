@@ -5,7 +5,6 @@
   const submitBtn = document.getElementById("submitBtn");
   const yearEl = document.getElementById("year");
   // Mobile menu toggle
-  const headerEl = document.querySelector("header");
   const hamburger = document.querySelector(".hamburger");
   const mobileMenu = document.getElementById("mobileMenu");
 
@@ -33,10 +32,51 @@
   }
 
 
-
-
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  // Keep campaign labels on internal navigation without cookies, referrers or click IDs.
+  const params = new URLSearchParams(location.search);
+  const campaign = new URLSearchParams();
+  for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+    const value = params.get(key);
+    if (value && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(value)) {
+      campaign.set(key, value);
+      const field = form?.elements.namedItem(key);
+      if (field) field.defaultValue = value;
+    }
+  }
+
+  if (campaign.size) {
+    for (const anchor of document.querySelectorAll('a[href^="/"]')) {
+      const target = new URL(anchor.href);
+      if (target.origin !== location.origin) continue;
+      campaign.forEach((value, key) => target.searchParams.set(key, value));
+      anchor.href = target.href;
+    }
+  }
+
   if (!form) return;
+
+  const services = new Map([
+    ["standard", "Standard cleaning"],
+    ["deep", "Deep cleaning"],
+    ["move-out", "Move-out cleaning"],
+    ["move-in", "Move-in cleaning"],
+    ["office", "Small office cleaning"]
+  ]);
+  const selected = services.get(params.get("service"));
+  const serviceInput = form.elements.namedItem("service_type");
+  if (selected && !serviceInput.value) serviceInput.value = selected;
+
+  // Links from the schedule comparison only suggest a frequency. Visitors can change it.
+  const frequency = form.elements.namedItem("frequency");
+  const requested = params.get("frequency");
+  if (requested && !frequency.value) {
+    const match = Array.from(frequency.options).find(option =>
+      option.value.toLowerCase() === requested
+    );
+    if (match) frequency.value = match.value;
+  }
 
   function show(el) {
     if (!el) return;
@@ -94,7 +134,6 @@
   }
 
 
-  
 
   form.addEventListener("submit", async (e) => {
     hide(noticeOk);
@@ -138,7 +177,7 @@
       openModal();
     } catch (err) {
       if (noticeErr) {
-        noticeErr.textContent = "Could not send your request. Please try again.";
+        noticeErr.textContent = "We couldn’t send your request. Please try again. For help, call (650) 425-0708.";
         show(noticeErr);
       }
     } finally {
